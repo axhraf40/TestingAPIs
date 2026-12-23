@@ -1,0 +1,20 @@
+[
+  {"texte": "Franchement, ce casque audio est une merveille, le son est incroyable", "classe": "positif"},
+  {"texte": "Livreur très aimable et paquet impeccable, merci beaucoup", "classe": "positif"},
+  {"texte": "Je suis ravie de mon achat, je recommande vivement", "classe": "positif"},
+  {"texte": "Excellent rapport qualité prix, très content", "classe": "positif"},
+  {"texte": "Top, tout fonctionne parfaitement depuis un mois", "classe": "positif"},
+  {"texte": "Super vendeur, réponse rapide et efficace", "classe": "positif"},
+  {"texte": "L'écran est arrivé fissuré, c'est inadmissible", "classe": "negatif"},
+  {"texte": "Service client injoignable, je suis très déçu", "classe": "negatif"},
+  {"texte": "Produit nul, il s'est cassé au bout de deux jours", "classe": "negatif"},
+  {"texte": "Arnaque totale, je veux être remboursé", "classe": "negatif"},
+  {"texte": "Commande jamais reçue, horrible expérience", "classe": "negatif"},
+  {"texte": "Mauvaise qualité, le tissu se déchire déjà", "classe": "negatif"},
+  {"texte": "Le colis a été déposé chez le voisin jeudi", "classe": "neutre"},
+  {"texte": "Est-ce que ce modèle existe en taille M ?", "classe": "neutre"},
+  {"texte": "J'ai reçu la facture par e-mail ce matin", "classe": "neutre"},
+  {"texte": "La notice est fournie en français et en anglais", "classe": "neutre"},
+  {"texte": "Le produit correspond à la photo du site", "classe": "neutre"},
+  {"texte": "Commande passée lundi, livraison prévue vendredi", "classe": "neutre"}
+]

@@ -1,0 +1,100 @@
+{
+  "api": {
+    "nom": "Open-Meteo",
+    "url_base": "https://api.open-meteo.com",
+    "environnement": "test",
+    "version": "1.0",
+    "endpoints": [
+      {
+        "chemin": "/v1/forecast",
+        "methodes": [
+          "GET"
+        ]
+      }
+    ]
+  },
+  "suite": {
+    "nom": "Suite Open-Meteo",
+    "scenarios": [
+      {
+        "nom": "Température actuelle à Rabat",
+        "type": "fonctionnel",
+        "categorie": "valide",
+        "methode": "GET",
+        "chemin": "/v1/forecast",
+        "parametres": {
+          "latitude": 34.02,
+          "longitude": -6.84,
+          "current": "temperature_2m"
+        },
+        "attendu": {
+          "code": 200,
+          "champs": [
+            "latitude",
+            "longitude",
+            "current"
+          ],
+          "schema": {
+            "type": "object",
+            "properties": {
+              "current": {
+                "type": "object",
+                "required": [
+                  "time",
+                  "temperature_2m"
+                ],
+                "properties": {
+                  "temperature_2m": {
+                    "type": "number",
+                    "minimum": -20,
+                    "maximum": 60
+                  }
+                }
+              }
+            }
+          },
+          "latence_max_ms": 3000
+        }
+      },
+      {
+        "nom": "Latitude hors limites",
+        "type": "fonctionnel",
+        "categorie": "invalide",
+        "methode": "GET",
+        "chemin": "/v1/forecast",
+        "parametres": {
+          "latitude": 999,
+          "longitude": -6.84,
+          "current": "temperature_2m"
+        },
+        "attendu": {
+          "code": 400,
+          "valeurs": {
+            "error": true
+          },
+          "champs": [
+            "reason"
+          ]
+        }
+      },
+      {
+        "nom": "Latence sur 5 requêtes",
+        "type": "performance",
+        "methode": "GET",
+        "chemin": "/v1/forecast",
+        "parametres": {
+          "latitude": 34.02,
+          "longitude": -6.84,
+          "current": "temperature_2m"
+        },
+        "attendu": {
+          "code": 200
+        },
+        "performance": {
+          "repetitions": 5,
+          "p95_max_ms": 3000
+        }
+      }
+    ]
+  }
+}

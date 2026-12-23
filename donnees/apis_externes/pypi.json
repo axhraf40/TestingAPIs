@@ -1,0 +1,75 @@
+{
+  "api": {
+    "nom": "PyPI",
+    "url_base": "https://pypi.org",
+    "environnement": "test",
+    "version": "1.0",
+    "endpoints": [
+      {
+        "chemin": "/pypi/{paquet}/json",
+        "methodes": [
+          "GET"
+        ]
+      }
+    ]
+  },
+  "suite": {
+    "nom": "Suite PyPI",
+    "scenarios": [
+      {
+        "nom": "Fiche du paquet fastapi",
+        "type": "fonctionnel",
+        "categorie": "valide",
+        "methode": "GET",
+        "chemin": "/pypi/fastapi/json",
+        "attendu": {
+          "code": 200,
+          "champs": [
+            "info",
+            "urls"
+          ],
+          "schema": {
+            "type": "object",
+            "properties": {
+              "info": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "version"
+                ],
+                "properties": {
+                  "name": {
+                    "const": "fastapi"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "nom": "Paquet inexistant",
+        "type": "fonctionnel",
+        "categorie": "erreur",
+        "methode": "GET",
+        "chemin": "/pypi/paquet-qui-nexiste-pas-emsi-06/json",
+        "attendu": {
+          "code": 404
+        }
+      },
+      {
+        "nom": "Latence sur 5 requêtes",
+        "type": "performance",
+        "methode": "GET",
+        "chemin": "/pypi/fastapi/json",
+        "attendu": {
+          "code": 200
+        },
+        "performance": {
+          "repetitions": 5,
+          "p95_max_ms": 3000
+        }
+      }
+    ]
+  }
+}

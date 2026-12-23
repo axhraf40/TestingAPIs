@@ -1,0 +1,11 @@
+__pycache__/
+.pytest_cache/
+.venv/
+# Secrets et données locales : ne jamais publier
+.env
+.env.*
+!.env.exemple
+*.key
+*.pem
+*.db
+resultats/

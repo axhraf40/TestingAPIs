@@ -1,0 +1,59 @@
+{
+  "api": {
+    "nom": "Agify (prédiction d'âge)",
+    "url_base": "https://api.agify.io",
+    "environnement": "test",
+    "version": "1.0",
+    "endpoints": [
+      {
+        "chemin": "/",
+        "methodes": [
+          "GET"
+        ]
+      }
+    ]
+  },
+  "suite": {
+    "nom": "Suite Agify (prédiction d'âge)",
+    "scenarios": [
+      {
+        "nom": "Prédire l'âge pour un prénom",
+        "type": "fonctionnel",
+        "categorie": "valide",
+        "methode": "GET",
+        "chemin": "/",
+        "parametres": {
+          "name": "michael"
+        },
+        "attendu": {
+          "code": 200,
+          "champs": [
+            "name",
+            "age",
+            "count"
+          ],
+          "types": {
+            "age": "integer",
+            "count": "integer"
+          },
+          "valeurs": {
+            "name": "michael"
+          }
+        }
+      },
+      {
+        "nom": "Paramètre name absent",
+        "type": "fonctionnel",
+        "categorie": "invalide",
+        "methode": "GET",
+        "chemin": "/",
+        "attendu": {
+          "code": 422,
+          "champs": [
+            "error"
+          ]
+        }
+      }
+    ]
+  }
+}

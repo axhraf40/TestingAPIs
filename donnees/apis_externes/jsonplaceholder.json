@@ -1,0 +1,118 @@
+{
+  "api": {
+    "nom": "JSONPlaceholder",
+    "url_base": "https://jsonplaceholder.typicode.com",
+    "environnement": "test",
+    "version": "1.0",
+    "endpoints": [
+      {
+        "chemin": "/posts/{id}",
+        "methodes": [
+          "GET"
+        ]
+      },
+      {
+        "chemin": "/posts",
+        "methodes": [
+          "GET",
+          "POST"
+        ]
+      }
+    ]
+  },
+  "suite": {
+    "nom": "Suite JSONPlaceholder",
+    "scenarios": [
+      {
+        "nom": "Lire un article",
+        "type": "fonctionnel",
+        "categorie": "valide",
+        "methode": "GET",
+        "chemin": "/posts/1",
+        "attendu": {
+          "code": 200,
+          "champs": [
+            "userId",
+            "id",
+            "title",
+            "body"
+          ],
+          "types": {
+            "id": "integer",
+            "title": "string"
+          },
+          "valeurs": {
+            "id": 1
+          },
+          "latence_max_ms": 3000
+        }
+      },
+      {
+        "nom": "Liste de 100 articles",
+        "type": "fonctionnel",
+        "categorie": "valide",
+        "methode": "GET",
+        "chemin": "/posts",
+        "attendu": {
+          "code": 200,
+          "schema": {
+            "type": "array",
+            "minItems": 100,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "title"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "nom": "Créer un article",
+        "type": "fonctionnel",
+        "categorie": "valide",
+        "methode": "POST",
+        "chemin": "/posts",
+        "corps": {
+          "title": "test",
+          "body": "contenu",
+          "userId": 1
+        },
+        "attendu": {
+          "code": 201,
+          "champs": [
+            "id"
+          ],
+          "valeurs": {
+            "title": "test"
+          }
+        }
+      },
+      {
+        "nom": "Article inexistant",
+        "type": "fonctionnel",
+        "categorie": "erreur",
+        "methode": "GET",
+        "chemin": "/posts/999999",
+        "attendu": {
+          "code": 404
+        }
+      },
+      {
+        "nom": "Latence sur 5 requêtes",
+        "type": "performance",
+        "methode": "GET",
+        "chemin": "/posts/1",
+        "attendu": {
+          "code": 200
+        },
+        "performance": {
+          "repetitions": 5,
+          "p95_max_ms": 3000
+        }
+      }
+    ]
+  }
+}

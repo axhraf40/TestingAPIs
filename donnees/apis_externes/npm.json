@@ -1,0 +1,65 @@
+{
+  "api": {
+    "nom": "Registre npm",
+    "url_base": "https://registry.npmjs.org",
+    "environnement": "test",
+    "version": "1.0",
+    "endpoints": [
+      {
+        "chemin": "/{paquet}/latest",
+        "methodes": [
+          "GET"
+        ]
+      }
+    ]
+  },
+  "suite": {
+    "nom": "Suite Registre npm",
+    "scenarios": [
+      {
+        "nom": "Dernière version de react",
+        "type": "fonctionnel",
+        "categorie": "valide",
+        "methode": "GET",
+        "chemin": "/react/latest",
+        "attendu": {
+          "code": 200,
+          "champs": [
+            "name",
+            "version",
+            "license"
+          ],
+          "types": {
+            "version": "string"
+          },
+          "valeurs": {
+            "name": "react"
+          }
+        }
+      },
+      {
+        "nom": "Paquet inexistant",
+        "type": "fonctionnel",
+        "categorie": "erreur",
+        "methode": "GET",
+        "chemin": "/paquet-qui-nexiste-pas-emsi-06/latest",
+        "attendu": {
+          "code": 404
+        }
+      },
+      {
+        "nom": "Latence sur 5 requêtes",
+        "type": "performance",
+        "methode": "GET",
+        "chemin": "/react/latest",
+        "attendu": {
+          "code": 200
+        },
+        "performance": {
+          "repetitions": 5,
+          "p95_max_ms": 3000
+        }
+      }
+    ]
+  }
+}

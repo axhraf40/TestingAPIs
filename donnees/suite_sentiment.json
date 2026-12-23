@@ -1,0 +1,415 @@
+{
+  "nom": "Suite de non-régression - API sentiment",
+  "scenarios": [
+    {
+      "nom": "Santé de l'API",
+      "categorie": "valide",
+      "methode": "GET",
+      "chemin": "/sante",
+      "attendu": {
+        "code": 200,
+        "champs": [
+          "statut"
+        ],
+        "valeurs": {
+          "statut": "ok"
+        }
+      },
+      "type": "fonctionnel"
+    },
+    {
+      "nom": "Prédiction nominale",
+      "categorie": "valide",
+      "methode": "POST",
+      "chemin": "/api/v1/predire",
+      "entetes": {
+        "X-API-Key": "{{secret:CIBLE_API_KEY}}"
+      },
+      "corps": {
+        "texte": "Livraison rapide et produit parfait, merci !"
+      },
+      "attendu": {
+        "code": 200,
+        "schema": {
+          "type": "object",
+          "required": [
+            "classe",
+            "score",
+            "probabilites",
+            "version"
+          ],
+          "properties": {
+            "classe": {
+              "type": "string",
+              "enum": [
+                "positif",
+                "negatif",
+                "neutre"
+              ]
+            },
+            "score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "probabilites": {
+              "type": "object"
+            },
+            "version": {
+              "type": "string"
+            },
+            "latence_ms": {
+              "type": "number"
+            }
+          }
+        },
+        "champs": [
+          "classe",
+          "score",
+          "probabilites",
+          "version"
+        ],
+        "types": {
+          "classe": "string",
+          "score": "number",
+          "probabilites": "object",
+          "version": "string"
+        },
+        "latence_max_ms": 1000
+      },
+      "type": "fonctionnel"
+    },
+    {
+      "nom": "Texte de 3 caractères (borne basse)",
+      "categorie": "limite",
+      "methode": "POST",
+      "chemin": "/api/v1/predire",
+      "entetes": {
+        "X-API-Key": "{{secret:CIBLE_API_KEY}}"
+      },
+      "corps": {
+        "texte": "nul"
+      },
+      "attendu": {
+        "code": 200,
+        "champs": [
+          "classe",
+          "score"
+        ]
+      },
+      "type": "fonctionnel"
+    },
+    {
+      "nom": "Texte de 1000 caractères (borne haute)",
+      "categorie": "limite",
+      "methode": "POST",
+      "chemin": "/api/v1/predire",
+      "entetes": {
+        "X-API-Key": "{{secret:CIBLE_API_KEY}}"
+      },
+      "corps": {
+        "texte": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "attendu": {
+        "code": 200
+      },
+      "type": "fonctionnel"
+    },
+    {
+      "nom": "Texte de 1001 caractères",
+      "categorie": "invalide",
+      "methode": "POST",
+      "chemin": "/api/v1/predire",
+      "entetes": {
+        "X-API-Key": "{{secret:CIBLE_API_KEY}}"
+      },
+      "corps": {
+        "texte": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "attendu": {
+        "code": 400,
+        "champs": [
+          "erreur"
+        ]
+      },
+      "type": "fonctionnel"
+    },
+    {
+      "nom": "Texte trop court",
+      "categorie": "invalide",
+      "methode": "POST",
+      "chemin": "/api/v1/predire",
+      "entetes": {
+        "X-API-Key": "{{secret:CIBLE_API_KEY}}"
+      },
+      "corps": {
+        "texte": "ok"
+      },
+      "attendu": {
+        "code": 400,
+        "champs": [
+          "erreur"
+        ]
+      },
+      "type": "fonctionnel"
+    },
+    {
+      "nom": "Champ texte absent",
+      "categorie": "invalide",
+      "methode": "POST",
+      "chemin": "/api/v1/predire",
+      "entetes": {
+        "X-API-Key": "{{secret:CIBLE_API_KEY}}"
+      },
+      "corps": {
+        "message": "bonjour"
+      },
+      "attendu": {
+        "code": 400,
+        "champs": [
+          "erreur"
+        ]
+      },
+      "type": "fonctionnel"
+    },
+    {
+      "nom": "Sans clé d'API",
+      "categorie": "erreur",
+      "methode": "POST",
+      "chemin": "/api/v1/predire",
+      "corps": {
+        "texte": "Très bon produit"
+      },
+      "attendu": {
+        "code": 401,
+        "champs": [
+          "erreur"
+        ]
+      },
+      "type": "fonctionnel"
+    },
+    {
+      "nom": "Clé d'API invalide",
+      "categorie": "erreur",
+      "methode": "POST",
+      "chemin": "/api/v1/predire",
+      "entetes": {
+        "X-API-Key": "invalide-0000"
+      },
+      "corps": {
+        "texte": "Très bon produit"
+      },
+      "attendu": {
+        "code": 401,
+        "champs": [
+          "erreur"
+        ]
+      },
+      "type": "fonctionnel"
+    },
+    {
+      "nom": "Modèle inconnu",
+      "categorie": "erreur",
+      "methode": "GET",
+      "chemin": "/api/v1/modeles/traduction",
+      "entetes": {
+        "X-API-Key": "{{secret:CIBLE_API_KEY}}"
+      },
+      "attendu": {
+        "code": 404,
+        "champs": [
+          "erreur"
+        ]
+      },
+      "type": "fonctionnel"
+    },
+    {
+      "nom": "Quota dépassé (clé limitée)",
+      "categorie": "erreur",
+      "methode": "POST",
+      "chemin": "/api/v1/predire",
+      "entetes": {
+        "X-API-Key": "{{secret:CIBLE_API_KEY_LIMITEE}}"
+      },
+      "rafale": 5,
+      "corps": {
+        "texte": "Produit correct"
+      },
+      "attendu": {
+        "code": 429,
+        "champs": [
+          "erreur"
+        ]
+      },
+      "type": "fonctionnel"
+    },
+    {
+      "nom": "Erreur serveur détectée",
+      "categorie": "erreur",
+      "methode": "GET",
+      "chemin": "/api/v1/erreur-simulee",
+      "attendu": {
+        "code": 500,
+        "champs": [
+          "erreur"
+        ]
+      },
+      "type": "fonctionnel"
+    },
+    {
+      "nom": "Délai dépassé",
+      "categorie": "erreur",
+      "methode": "GET",
+      "chemin": "/api/v1/lent",
+      "parametres": {
+        "delai": 3
+      },
+      "timeout": 1,
+      "attendu": {
+        "erreur_reseau": "timeout"
+      },
+      "type": "fonctionnel"
+    },
+    {
+      "nom": "Jeu d'essai sentiment (18 avis)",
+      "type": "ia",
+      "categorie": "valide",
+      "methode": "POST",
+      "chemin": "/api/v1/predire",
+      "entetes": {
+        "X-API-Key": "{{secret:CIBLE_API_KEY}}"
+      },
+      "corps": {
+        "texte": "{{texte}}"
+      },
+      "attendu": {
+        "code": 200,
+        "champs": [
+          "classe",
+          "score",
+          "version"
+        ]
+      },
+      "ia": {
+        "jeu_essai": [
+          {
+            "texte": "Franchement, ce casque audio est une merveille, le son est incroyable",
+            "classe": "positif"
+          },
+          {
+            "texte": "Livreur très aimable et paquet impeccable, merci beaucoup",
+            "classe": "positif"
+          },
+          {
+            "texte": "Je suis ravie de mon achat, je recommande vivement",
+            "classe": "positif"
+          },
+          {
+            "texte": "Excellent rapport qualité prix, très content",
+            "classe": "positif"
+          },
+          {
+            "texte": "Top, tout fonctionne parfaitement depuis un mois",
+            "classe": "positif"
+          },
+          {
+            "texte": "Super vendeur, réponse rapide et efficace",
+            "classe": "positif"
+          },
+          {
+            "texte": "L'écran est arrivé fissuré, c'est inadmissible",
+            "classe": "negatif"
+          },
+          {
+            "texte": "Service client injoignable, je suis très déçu",
+            "classe": "negatif"
+          },
+          {
+            "texte": "Produit nul, il s'est cassé au bout de deux jours",
+            "classe": "negatif"
+          },
+          {
+            "texte": "Arnaque totale, je veux être remboursé",
+            "classe": "negatif"
+          },
+          {
+            "texte": "Commande jamais reçue, horrible expérience",
+            "classe": "negatif"
+          },
+          {
+            "texte": "Mauvaise qualité, le tissu se déchire déjà",
+            "classe": "negatif"
+          },
+          {
+            "texte": "Le colis a été déposé chez le voisin jeudi",
+            "classe": "neutre"
+          },
+          {
+            "texte": "Est-ce que ce modèle existe en taille M ?",
+            "classe": "neutre"
+          },
+          {
+            "texte": "J'ai reçu la facture par e-mail ce matin",
+            "classe": "neutre"
+          },
+          {
+            "texte": "La notice est fournie en français et en anglais",
+            "classe": "neutre"
+          },
+          {
+            "texte": "Le produit correspond à la photo du site",
+            "classe": "neutre"
+          },
+          {
+            "texte": "Commande passée lundi, livraison prévue vendredi",
+            "classe": "neutre"
+          }
+        ],
+        "score_min": 0.4,
+        "taux_reussite_min": 0.75
+      }
+    },
+    {
+      "nom": "Latence sur 50 répétitions",
+      "type": "performance",
+      "categorie": "valide",
+      "methode": "POST",
+      "chemin": "/api/v1/predire",
+      "entetes": {
+        "X-API-Key": "{{secret:CIBLE_API_KEY}}"
+      },
+      "corps": {
+        "texte": "Le colis est arrivé en bon état"
+      },
+      "attendu": {
+        "code": 200
+      },
+      "performance": {
+        "repetitions": 50,
+        "p95_max_ms": 100
+      }
+    },
+    {
+      "nom": "Charge : 10 utilisateurs pendant 8 s",
+      "type": "charge",
+      "categorie": "valide",
+      "methode": "POST",
+      "chemin": "/api/v1/predire",
+      "entetes": {
+        "X-API-Key": "{{secret:CIBLE_API_KEY}}"
+      },
+      "corps": {
+        "texte": "Service client réactif"
+      },
+      "attendu": {
+        "code": 200
+      },
+      "charge": {
+        "utilisateurs": 10,
+        "duree_s": 8,
+        "taux_erreur_max": 0.01,
+        "p95_max_ms": 500
+      }
+    }
+  ]
+}

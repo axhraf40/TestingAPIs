@@ -1,0 +1,409 @@
+================================================================
+APIS À TESTER DEMAIN, ET OÙ LES COLLER DANS LE SITE
+================================================================
+
+AVANT DE COMMENCER
+1. Double-cliquer sur LANCER_PROJET.bat, une dizaine de minutes avant.
+2. Ouvrir http://127.0.0.1:8501
+3. À gauche, champ « Clé d'accès (X-API-Key) » : cle-dev
+   (déjà rempli ; ne jamais y mettre la clé d'une autre API)
+
+POUR CHAQUE API CI-DESSOUS
+A. À gauche, cliquer sur « Configuration ».
+B. Case « Définition JSON de l'API » : tout effacer (Ctrl+A, Suppr),
+   coller le BLOC 1, cliquer sur « Enregistrer ».
+   Le site affiche « API enregistrée avec l'id N ». Retenir N.
+C. Plus bas, « Créer une suite de scénarios » :
+   - « Nom de la suite » : le nom indiqué
+   - « Id de l'API » : le numéro N
+   - « Scénarios (liste JSON) » : tout effacer, coller le BLOC 2
+   - cliquer sur « Créer la suite »
+D. À gauche, « Lancer une campagne » : choisir la suite dans « Suite »
+   et la même API dans « API cible », puis cliquer sur « Lancer ».
+   Retenir le numéro de campagne affiché.
+E. À gauche, « Détail d'une campagne » : entrer ce numéro.
+
+Copier seulement le texte entre les lignes de tirets, sans les tirets.
+Si le temps manque : les APIs déjà testées sont enregistrées, on peut
+passer directement à l'étape D.
+
+
+================================================================
+TEST 1 : API SENTIMENT (notre API d'IA, sans Internet)
+================================================================
+Ce que ça montre : accès refusé sans clé, texte invalide refusé, et qualité de l'IA jugée sur 4 avis.
+
+BLOC 1, à coller dans « Définition JSON de l'API »
+----------------------------------------------------------------
+{
+  "nom": "Demo Sentiment",
+  "url_base": "http://127.0.0.1:8001",
+  "environnement": "test",
+  "version": "1.0",
+  "endpoints": [
+    {
+      "chemin": "/api/v1/predire",
+      "methodes": [
+        "POST"
+      ]
+    }
+  ]
+}
+----------------------------------------------------------------
+
+Nom de la suite : Suite Demo Sentiment
+
+BLOC 2, à coller dans « Scénarios (liste JSON) »
+----------------------------------------------------------------
+[
+  {"nom": "Avis positif", "methode": "POST", "chemin": "/api/v1/predire", "entetes": {"X-API-Key": "{{secret:CIBLE_API_KEY}}"}, "corps": {"texte": "Livraison rapide et produit parfait, merci !"}, "attendu": {"code": 200, "champs": ["classe", "score"], "valeurs": {"classe": "positif"}}},
+  {"nom": "Sans clé, accès refusé", "categorie": "erreur", "methode": "POST", "chemin": "/api/v1/predire", "corps": {"texte": "Produit parfait"}, "attendu": {"code": 401}},
+  {"nom": "Texte trop court", "categorie": "invalide", "methode": "POST", "chemin": "/api/v1/predire", "entetes": {"X-API-Key": "{{secret:CIBLE_API_KEY}}"}, "corps": {"texte": "a"}, "attendu": {"code": 400}},
+  {"nom": "Jeu d'essai IA", "type": "ia", "methode": "POST", "chemin": "/api/v1/predire", "entetes": {"X-API-Key": "{{secret:CIBLE_API_KEY}}"}, "corps": {"texte": "{{texte}}"}, "attendu": {"code": 200}, "ia": {"champ_classe": "classe", "champ_score": "score", "score_min": 0.4, "taux_reussite_min": 0.75, "jeu_essai": [{"texte": "Excellent rapport qualité prix, très content", "classe": "positif"}, {"texte": "Super vendeur, réponse rapide et efficace", "classe": "positif"}, {"texte": "Arnaque totale, je veux être remboursé", "classe": "negatif"}, {"texte": "Commande jamais reçue, horrible expérience", "classe": "negatif"}]}}
+]
+----------------------------------------------------------------
+Résultat attendu : 4 réussis sur 4.
+
+
+================================================================
+TEST 2 : OPEN-METEO (météo de Rabat)
+================================================================
+Ce que ça montre : une vraie API publique, et une valeur impossible bien refusée.
+
+BLOC 1, à coller dans « Définition JSON de l'API »
+----------------------------------------------------------------
+{
+  "nom": "Demo Open-Meteo",
+  "url_base": "https://api.open-meteo.com",
+  "environnement": "test",
+  "version": "1.0",
+  "endpoints": [
+    {
+      "chemin": "/v1/forecast",
+      "methodes": [
+        "GET"
+      ]
+    }
+  ]
+}
+----------------------------------------------------------------
+
+Nom de la suite : Suite Demo Open-Meteo
+
+BLOC 2, à coller dans « Scénarios (liste JSON) »
+----------------------------------------------------------------
+[
+  {"nom": "Température à Rabat", "categorie": "valide", "methode": "GET", "chemin": "/v1/forecast", "parametres": {"latitude": 34.02, "longitude": -6.84, "current": "temperature_2m"}, "attendu": {"code": 200, "champs": ["latitude", "longitude", "current"]}},
+  {"nom": "Latitude impossible", "categorie": "invalide", "methode": "GET", "chemin": "/v1/forecast", "parametres": {"latitude": 999, "longitude": -6.84, "current": "temperature_2m"}, "attendu": {"code": 400, "champs": ["reason"]}}
+]
+----------------------------------------------------------------
+Résultat attendu : 2 réussis sur 2.
+
+
+================================================================
+TEST 3 : POKEAPI
+================================================================
+Ce que ça montre : contrôle des types et des valeurs, et erreur 404.
+
+BLOC 1, à coller dans « Définition JSON de l'API »
+----------------------------------------------------------------
+{
+  "nom": "Demo PokeAPI",
+  "url_base": "https://pokeapi.co",
+  "environnement": "test",
+  "version": "1.0",
+  "endpoints": [
+    {
+      "chemin": "/api/v2/pokemon/{nom}",
+      "methodes": [
+        "GET"
+      ]
+    }
+  ]
+}
+----------------------------------------------------------------
+
+Nom de la suite : Suite Demo PokeAPI
+
+BLOC 2, à coller dans « Scénarios (liste JSON) »
+----------------------------------------------------------------
+[
+  {"nom": "Lire Pikachu", "categorie": "valide", "methode": "GET", "chemin": "/api/v2/pokemon/pikachu", "attendu": {"code": 200, "champs": ["id", "name", "types"], "types": {"id": "integer", "types": "array"}, "valeurs": {"name": "pikachu"}}},
+  {"nom": "Pokémon inexistant", "categorie": "erreur", "methode": "GET", "chemin": "/api/v2/pokemon/nexistepas", "attendu": {"code": 404}}
+]
+----------------------------------------------------------------
+Résultat attendu : 2 réussis sur 2.
+
+
+================================================================
+TEST 4 : JSONPLACEHOLDER (articles fictifs)
+================================================================
+Ce que ça montre : une création avec POST et une mesure de latence.
+
+BLOC 1, à coller dans « Définition JSON de l'API »
+----------------------------------------------------------------
+{
+  "nom": "Demo JSONPlaceholder",
+  "url_base": "https://jsonplaceholder.typicode.com",
+  "environnement": "test",
+  "version": "1.0",
+  "endpoints": [
+    {
+      "chemin": "/posts",
+      "methodes": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "chemin": "/posts/{id}",
+      "methodes": [
+        "GET"
+      ]
+    }
+  ]
+}
+----------------------------------------------------------------
+
+Nom de la suite : Suite Demo JSONPlaceholder
+
+BLOC 2, à coller dans « Scénarios (liste JSON) »
+----------------------------------------------------------------
+[
+  {"nom": "Lire un article", "categorie": "valide", "methode": "GET", "chemin": "/posts/1", "attendu": {"code": 200, "champs": ["id", "title", "body"]}},
+  {"nom": "Créer un article", "methode": "POST", "chemin": "/posts", "corps": {"title": "test", "body": "contenu", "userId": 1}, "attendu": {"code": 201, "champs": ["id"]}},
+  {"nom": "Latence sur 5 requêtes", "type": "performance", "methode": "GET", "chemin": "/posts/1", "attendu": {"code": 200}, "performance": {"repetitions": 5, "p95_max_ms": 3000}}
+]
+----------------------------------------------------------------
+Résultat attendu : 3 réussis sur 3.
+
+
+================================================================
+TEST 5 : 12 ÉCHECS VOULUS (chaque contrôle de la plateforme doit sonner)
+================================================================
+Ce que ça montre : le site marche s'il trouve les 12 erreurs.
+
+Pas de BLOC 1 : reprendre l'id de « Demo Sentiment » (test 1).
+À l'étape D, choisir « Demo Sentiment » comme API cible.
+
+Nom de la suite : Suite Demo Echecs
+
+BLOC 2, à coller dans « Scénarios (liste JSON) »
+----------------------------------------------------------------
+[
+  {"nom": "Mauvais code", "categorie": "valide", "methode": "GET", "chemin": "/sante", "attendu": {"code": 201}},
+  {"nom": "Champ absent", "categorie": "valide", "methode": "GET", "chemin": "/sante", "attendu": {"code": 200, "champs": ["prix"]}},
+  {"nom": "Mauvais type", "categorie": "valide", "methode": "GET", "chemin": "/sante", "attendu": {"code": 200, "types": {"statut": "integer"}}},
+  {"nom": "Mauvaise valeur", "categorie": "valide", "methode": "GET", "chemin": "/sante", "attendu": {"code": 200, "valeurs": {"statut": "en panne"}}},
+  {"nom": "Schéma non respecté", "categorie": "valide", "methode": "GET", "chemin": "/sante", "attendu": {"code": 200, "schema": {"type": "object", "required": ["langue"]}}},
+  {"nom": "Erreur serveur 500", "categorie": "erreur", "methode": "GET", "chemin": "/api/v1/erreur-simulee", "attendu": {"code": 200}},
+  {"nom": "Trop lent", "categorie": "limite", "methode": "GET", "chemin": "/api/v1/lent", "parametres": {"delai": 1}, "attendu": {"code": 200, "latence_max_ms": 300}},
+  {"nom": "Délai dépassé", "categorie": "limite", "methode": "GET", "chemin": "/api/v1/lent", "parametres": {"delai": 3}, "attendu": {"code": 200}, "timeout": 1},
+  {"nom": "Fausse clé acceptée ?", "categorie": "erreur", "methode": "POST", "chemin": "/api/v1/predire", "entetes": {"X-API-Key": "invalide-0000"}, "corps": {"texte": "Produit parfait"}, "attendu": {"code": 200}},
+  {"nom": "Clé non configurée", "methode": "POST", "chemin": "/api/v1/predire", "entetes": {"X-API-Key": "{{secret:CLE_ABSENTE}}"}, "corps": {"texte": "Produit parfait"}, "attendu": {"code": 200}},
+  {"nom": "IA qui se trompe", "type": "ia", "methode": "POST", "chemin": "/api/v1/predire", "entetes": {"X-API-Key": "{{secret:CIBLE_API_KEY}}"}, "corps": {"texte": "{{texte}}"}, "attendu": {"code": 200}, "ia": {"score_min": 0.4, "taux_reussite_min": 0.75, "jeu_essai": [{"texte": "Excellent rapport qualité prix, très content", "classe": "negatif"}, {"texte": "Arnaque totale, je veux être remboursé", "classe": "positif"}]}},
+  {"nom": "Performance insuffisante", "type": "performance", "methode": "GET", "chemin": "/api/v1/lent", "parametres": {"delai": 0.2}, "attendu": {"code": 200}, "performance": {"repetitions": 5, "p95_max_ms": 100}}
+]
+----------------------------------------------------------------
+Résultat attendu : 0 réussi sur 12. C'est voulu : 12 erreurs trouvées = le site marche.
+
+Messages à voir dans « Détail d'une campagne », partie « Échecs » :
+- Mauvais code : Code HTTP 200 au lieu de [201].
+- Champ absent : Champ obligatoire absent : « prix ».
+- Mauvais type : Type de « statut » : str au lieu de integer.
+- Mauvaise valeur : Valeur de « statut » : 'ok' au lieu de 'en panne'.
+- Schéma non respecté : Schéma : racine : 'langue' is a required property
+- Erreur serveur 500 : Code HTTP 500 au lieu de [200].
+- Trop lent : Latence ... ms au-delà du maximum de 300 ms.
+- Délai dépassé : Délai dépassé (1.0 s).
+- Fausse clé acceptée ? : Code HTTP 401 au lieu de [200].
+- Clé non configurée : Secret « CLE_ABSENTE » non défini dans l'environnement.
+- IA qui se trompe : Taux de réussite IA 0% sous le seuil de 75%.
+- Performance insuffisante : p95 de ... ms au-delà de 100 ms.
+
+
+================================================================
+TEST 6 : API ÉTEINTE
+================================================================
+Ce que ça montre : la plateforme ne plante pas quand une API est arrêtée.
+
+BLOC 1, à coller dans « Définition JSON de l'API »
+----------------------------------------------------------------
+{
+  "nom": "Demo API eteinte",
+  "url_base": "http://127.0.0.1:9999",
+  "environnement": "test",
+  "version": "1.0",
+  "endpoints": [
+    {
+      "chemin": "/sante",
+      "methodes": [
+        "GET"
+      ]
+    }
+  ]
+}
+----------------------------------------------------------------
+
+Nom de la suite : Suite Demo API eteinte
+
+BLOC 2, à coller dans « Scénarios (liste JSON) »
+----------------------------------------------------------------
+[
+  {"nom": "API qui ne répond pas", "categorie": "valide", "methode": "GET", "chemin": "/sante", "attendu": {"code": 200}},
+  {"nom": "Panne prévue", "categorie": "erreur", "methode": "GET", "chemin": "/sante", "attendu": {"erreur_reseau": "indisponible"}}
+]
+----------------------------------------------------------------
+Résultat attendu : 1 réussi sur 2 (la panne non prévue échoue, la panne prévue passe).
+
+
+================================================================
+OÙ METTRE LES CLÉS GROQ ET GEMINI
+================================================================
+Jamais dans le site, ni dans « Clé d'accès », ni dans les blocs JSON.
+La clé se met dans Windows, une seule fois :
+
+1. Créer la clé :
+   Groq   : https://console.groq.com/keys
+   Gemini : https://aistudio.google.com/apikey
+2. Menu Démarrer, taper « variables d'environnement », ouvrir
+   « Modifier les variables d'environnement pour votre compte ».
+3. En haut (variables utilisateur), cliquer sur « Nouvelle... » :
+   Nom : GROQ_API_KEY       Valeur : la clé Groq
+   Nom : GEMINI_API_KEY     Valeur : la clé Gemini
+   Respecter ces noms exactement, puis OK partout.
+4. Fermer toutes les fenêtres noires du projet et relancer
+   LANCER_PROJET.bat. La plateforme lit les clés au démarrage.
+
+Dans les blocs, on laisse {{secret:GROQ_API_KEY}} et
+{{secret:GEMINI_API_KEY}} tels quels : la plateforme les remplace par la
+vraie clé au moment de l'envoi, et la clé n'est pas enregistrée.
+Ne pas montrer l'étape 3 au projecteur.
+
+
+================================================================
+TEST 7 : GROQ (vraie IA, avec une clé)
+================================================================
+Ce que ça montre : un vrai modèle de langage testé avec notre plateforme.
+
+BLOC 1, à coller dans « Définition JSON de l'API »
+----------------------------------------------------------------
+{
+  "nom": "Demo Groq",
+  "url_base": "https://api.groq.com",
+  "environnement": "test",
+  "version": "1.0",
+  "endpoints": [
+    {
+      "chemin": "/openai/v1/models",
+      "methodes": [
+        "GET"
+      ]
+    },
+    {
+      "chemin": "/openai/v1/chat/completions",
+      "methodes": [
+        "POST"
+      ]
+    }
+  ]
+}
+----------------------------------------------------------------
+
+Nom de la suite : Suite Demo Groq
+
+BLOC 2, à coller dans « Scénarios (liste JSON) »
+----------------------------------------------------------------
+[
+  {"nom": "Fausse clé refusée", "categorie": "erreur", "methode": "GET", "chemin": "/openai/v1/models", "entetes": {"Authorization": "invalide-0000"}, "attendu": {"code": 401}},
+  {"nom": "Ma clé fonctionne", "methode": "GET", "chemin": "/openai/v1/models", "entetes": {"Authorization": "Bearer {{secret:GROQ_API_KEY}}"}, "attendu": {"code": 200, "champs": ["data"]}},
+  {"nom": "Avis négatif reconnu", "methode": "POST", "chemin": "/openai/v1/chat/completions", "entetes": {"Authorization": "Bearer {{secret:GROQ_API_KEY}}"}, "timeout": 20, "corps": {"model": "openai/gpt-oss-20b", "temperature": 0, "messages": [{"role": "user", "content": "Classe cet avis en un seul mot, positif ou negatif : cassé au bout de deux jours, très déçu."}]}, "attendu": {"code": 200, "schema": {"type": "object", "required": ["choices"], "properties": {"choices": {"type": "array", "minItems": 1, "items": {"properties": {"message": {"properties": {"content": {"type": "string", "pattern": "[Nn][ée]gatif"}}}}}}}}}}
+]
+----------------------------------------------------------------
+Résultat attendu : 3 réussis sur 3 avec la clé. Sans clé : 1 sur 3, avec le
+message « Secret ... non défini dans l'environnement ».
+
+
+================================================================
+TEST 8 : GEMINI (vraie IA, avec une clé)
+================================================================
+Ce que ça montre : la même plateforme teste un autre fournisseur.
+
+BLOC 1, à coller dans « Définition JSON de l'API »
+----------------------------------------------------------------
+{
+  "nom": "Demo Gemini",
+  "url_base": "https://generativelanguage.googleapis.com",
+  "environnement": "test",
+  "version": "1.0",
+  "endpoints": [
+    {
+      "chemin": "/v1beta/models",
+      "methodes": [
+        "GET"
+      ]
+    },
+    {
+      "chemin": "/v1beta/interactions",
+      "methodes": [
+        "POST"
+      ]
+    }
+  ]
+}
+----------------------------------------------------------------
+
+Nom de la suite : Suite Demo Gemini
+
+BLOC 2, à coller dans « Scénarios (liste JSON) »
+----------------------------------------------------------------
+[
+  {"nom": "Fausse clé refusée", "categorie": "erreur", "methode": "GET", "chemin": "/v1beta/models", "entetes": {"x-goog-api-key": "invalide-0000"}, "attendu": {"code": 400, "champs": ["error"]}},
+  {"nom": "Ma clé fonctionne", "methode": "GET", "chemin": "/v1beta/models", "entetes": {"x-goog-api-key": "{{secret:GEMINI_API_KEY}}"}, "attendu": {"code": 200, "champs": ["models"]}},
+  {"nom": "Gemini répond", "methode": "POST", "chemin": "/v1beta/interactions", "entetes": {"x-goog-api-key": "{{secret:GEMINI_API_KEY}}"}, "timeout": 30, "corps": {"model": "gemini-3.8-flash", "input": "Réponds par un seul mot : bonjour"}, "attendu": {"code": 200, "champs": ["id", "steps"]}}
+]
+----------------------------------------------------------------
+Résultat attendu : 3 réussis sur 3 avec la clé. Sans clé : 1 sur 3, avec le
+message « Secret ... non défini dans l'environnement ».
+
+
+================================================================
+ERREURS QUE LE SITE DOIT REFUSER TOUT DE SUITE
+================================================================
+À faire dans « Configuration ». Rien n'est enregistré, c'est normal.
+
+1. Mauvaise clé d'accès : écrire abc dans « Clé d'accès ».
+   -> Erreur 401 : Clé d'API absente ou invalide.
+2. Rôle sans droit : mettre cle-test, puis cliquer sur « Enregistrer ».
+   -> Erreur 403 : Le rôle « testeur » n'a pas le droit « ecrire ».
+   Remettre cle-dev ensuite.
+3. Site non autorisé : dans le BLOC 1 du test 3, remplacer
+   https://pokeapi.co par https://exemple.com, puis « Enregistrer ».
+   -> Erreur 400 : Hôte « exemple.com » absent de la liste blanche.
+4. JSON abîmé : effacer la dernière accolade du BLOC 1.
+   -> JSON invalide
+5. Clé écrite en clair : dans le BLOC 2 du test 1, remplacer
+   {{secret:CIBLE_API_KEY}} par 12345, puis « Créer la suite ».
+   -> Erreur 400 : L'en-tête X-API-Key doit référencer un secret.
+
+
+================================================================
+POUR FINIR : COMPARER ET VALIDER
+================================================================
+1. Relancer une deuxième fois la suite « Suite Demo Sentiment ».
+2. « Historique des versions » compare les deux dernières campagnes
+   terminées, même si ce sont deux APIs différentes. Il faut donc lancer
+   deux fois de suite la même suite juste avant d'ouvrir cette page.
+3. Pour accepter ou refuser une campagne : remplacer la clé d'accès par
+   cle-qa, puis en bas de la page mettre le numéro de la campagne et
+   cliquer sur « Enregistrer la décision ».
+4. Remettre cle-dev pour continuer les tests.
+
+SI ÇA NE MARCHE PAS
+- Erreur 401 : la clé d'accès n'est pas la bonne, remettre cle-dev.
+- Erreur 403 : cette clé n'a pas ce droit, remettre cle-dev.
+- « API indisponible » sur tous les tests 1 et 5 : la fenêtre « API sentiment »
+  est fermée, relancer LANCER_PROJET.bat.
+- « JSON invalide » : un morceau du bloc manque, le recopier en entier.
+- Code 429 ou délai dépassé : l'API publique est saturée ou Internet est
+  coupé. Faire le TEST 1, qui marche sans Internet.

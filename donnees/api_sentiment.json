@@ -1,0 +1,38 @@
+{
+  "nom": "API sentiment",
+  "url_base": "http://127.0.0.1:8001",
+  "environnement": "test",
+  "version": "1.0",
+  "endpoints": [
+    {
+      "chemin": "/sante",
+      "methodes": [
+        "GET"
+      ]
+    },
+    {
+      "chemin": "/api/v1/predire",
+      "methodes": [
+        "POST"
+      ]
+    },
+    {
+      "chemin": "/api/v1/modeles/{nom}",
+      "methodes": [
+        "GET"
+      ]
+    },
+    {
+      "chemin": "/api/v1/erreur-simulee",
+      "methodes": [
+        "GET"
+      ]
+    },
+    {
+      "chemin": "/api/v1/lent",
+      "methodes": [
+        "GET"
+      ]
+    }
+  ]
+}

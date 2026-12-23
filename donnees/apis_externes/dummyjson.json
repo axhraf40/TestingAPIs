@@ -1,0 +1,115 @@
+{
+  "api": {
+    "nom": "DummyJSON",
+    "url_base": "https://dummyjson.com",
+    "environnement": "test",
+    "version": "1.0",
+    "endpoints": [
+      {
+        "chemin": "/products/{id}",
+        "methodes": [
+          "GET"
+        ]
+      },
+      {
+        "chemin": "/products/search",
+        "methodes": [
+          "GET"
+        ]
+      },
+      {
+        "chemin": "/auth/login",
+        "methodes": [
+          "POST"
+        ]
+      }
+    ]
+  },
+  "suite": {
+    "nom": "Suite DummyJSON",
+    "scenarios": [
+      {
+        "nom": "Lire un produit",
+        "type": "fonctionnel",
+        "categorie": "valide",
+        "methode": "GET",
+        "chemin": "/products/1",
+        "attendu": {
+          "code": 200,
+          "champs": [
+            "id",
+            "title",
+            "price"
+          ],
+          "types": {
+            "price": "number",
+            "title": "string"
+          }
+        }
+      },
+      {
+        "nom": "Recherche de produits",
+        "type": "fonctionnel",
+        "categorie": "valide",
+        "methode": "GET",
+        "chemin": "/products/search",
+        "parametres": {
+          "q": "phone"
+        },
+        "attendu": {
+          "code": 200,
+          "champs": [
+            "products",
+            "total"
+          ],
+          "types": {
+            "products": "array"
+          }
+        }
+      },
+      {
+        "nom": "Connexion refusée (mauvais identifiants)",
+        "type": "fonctionnel",
+        "categorie": "invalide",
+        "methode": "POST",
+        "chemin": "/auth/login",
+        "corps": {
+          "username": "inconnu",
+          "password": "faux"
+        },
+        "attendu": {
+          "code": 400,
+          "champs": [
+            "message"
+          ]
+        }
+      },
+      {
+        "nom": "Produit inexistant",
+        "type": "fonctionnel",
+        "categorie": "erreur",
+        "methode": "GET",
+        "chemin": "/products/999999",
+        "attendu": {
+          "code": 404,
+          "champs": [
+            "message"
+          ]
+        }
+      },
+      {
+        "nom": "Latence sur 5 requêtes",
+        "type": "performance",
+        "methode": "GET",
+        "chemin": "/products/1",
+        "attendu": {
+          "code": 200
+        },
+        "performance": {
+          "repetitions": 5,
+          "p95_max_ms": 3000
+        }
+      }
+    ]
+  }
+}

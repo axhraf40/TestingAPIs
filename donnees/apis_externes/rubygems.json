@@ -1,0 +1,65 @@
+{
+  "api": {
+    "nom": "RubyGems",
+    "url_base": "https://rubygems.org",
+    "environnement": "test",
+    "version": "1.0",
+    "endpoints": [
+      {
+        "chemin": "/api/v1/gems/{nom}.json",
+        "methodes": [
+          "GET"
+        ]
+      }
+    ]
+  },
+  "suite": {
+    "nom": "Suite RubyGems",
+    "scenarios": [
+      {
+        "nom": "Fiche de rails",
+        "type": "fonctionnel",
+        "categorie": "valide",
+        "methode": "GET",
+        "chemin": "/api/v1/gems/rails.json",
+        "attendu": {
+          "code": 200,
+          "champs": [
+            "name",
+            "version",
+            "downloads"
+          ],
+          "types": {
+            "downloads": "integer"
+          },
+          "valeurs": {
+            "name": "rails"
+          }
+        }
+      },
+      {
+        "nom": "Gem inexistante",
+        "type": "fonctionnel",
+        "categorie": "erreur",
+        "methode": "GET",
+        "chemin": "/api/v1/gems/gem-qui-nexiste-pas-emsi-06.json",
+        "attendu": {
+          "code": 404
+        }
+      },
+      {
+        "nom": "Latence sur 5 requêtes",
+        "type": "performance",
+        "methode": "GET",
+        "chemin": "/api/v1/gems/rails.json",
+        "attendu": {
+          "code": 200
+        },
+        "performance": {
+          "repetitions": 5,
+          "p95_max_ms": 3000
+        }
+      }
+    ]
+  }
+}

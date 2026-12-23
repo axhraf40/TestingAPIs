@@ -1,0 +1,30 @@
+# Lancement : docker compose up --build   (les secrets viennent du fichier .env)
+services:
+  api-cible:
+    build: .
+    command: uvicorn api_cible.app:app --host 0.0.0.0 --port 8001
+    environment:
+      CIBLE_API_KEY: ${CIBLE_API_KEY}
+      CIBLE_API_KEY_LIMITEE: ${CIBLE_API_KEY_LIMITEE}
+    ports: ["8001:8001"]
+  plateforme:
+    build: .
+    command: uvicorn plateforme.app:app --host 0.0.0.0 --port 8000
+    environment:
+      PLATEFORME_CLES: ${PLATEFORME_CLES}
+      PLATEFORME_DB: /app/data/plateforme.db
+      HOTES_AUTORISES: api-cible,127.0.0.1,localhost
+      CIBLE_API_KEY: ${CIBLE_API_KEY}
+      CIBLE_API_KEY_LIMITEE: ${CIBLE_API_KEY_LIMITEE}
+    volumes: ["donnees-plateforme:/app/data"]
+    ports: ["8000:8000"]
+    depends_on: [api-cible]
+  dashboard:
+    build: .
+    command: streamlit run dashboard/app.py --server.port 8501 --server.address 0.0.0.0 --server.headless true
+    environment:
+      PLATEFORME_URL: http://plateforme:8000
+    ports: ["8501:8501"]
+    depends_on: [plateforme]
+volumes:
+  donnees-plateforme:

@@ -1,0 +1,102 @@
+{
+  "api": {
+    "nom": "PokeAPI",
+    "url_base": "https://pokeapi.co",
+    "environnement": "test",
+    "version": "1.0",
+    "endpoints": [
+      {
+        "chemin": "/api/v2/pokemon/{nom}",
+        "methodes": [
+          "GET"
+        ]
+      },
+      {
+        "chemin": "/api/v2/pokemon",
+        "methodes": [
+          "GET"
+        ]
+      }
+    ]
+  },
+  "suite": {
+    "nom": "Suite PokeAPI",
+    "scenarios": [
+      {
+        "nom": "Lire Pikachu",
+        "type": "fonctionnel",
+        "categorie": "valide",
+        "methode": "GET",
+        "chemin": "/api/v2/pokemon/pikachu",
+        "attendu": {
+          "code": 200,
+          "champs": [
+            "id",
+            "name",
+            "types",
+            "weight"
+          ],
+          "types": {
+            "id": "integer",
+            "types": "array"
+          },
+          "valeurs": {
+            "name": "pikachu",
+            "id": 25
+          }
+        }
+      },
+      {
+        "nom": "Pagination à 5 éléments",
+        "type": "fonctionnel",
+        "categorie": "valide",
+        "methode": "GET",
+        "chemin": "/api/v2/pokemon",
+        "parametres": {
+          "limit": 5
+        },
+        "attendu": {
+          "code": 200,
+          "schema": {
+            "type": "object",
+            "properties": {
+              "results": {
+                "type": "array",
+                "minItems": 5,
+                "maxItems": 5
+              }
+            }
+          },
+          "champs": [
+            "count",
+            "next",
+            "results"
+          ]
+        }
+      },
+      {
+        "nom": "Pokémon inexistant",
+        "type": "fonctionnel",
+        "categorie": "erreur",
+        "methode": "GET",
+        "chemin": "/api/v2/pokemon/nexistepas",
+        "attendu": {
+          "code": 404
+        }
+      },
+      {
+        "nom": "Latence sur 5 requêtes",
+        "type": "performance",
+        "methode": "GET",
+        "chemin": "/api/v2/pokemon/pikachu",
+        "attendu": {
+          "code": 200
+        },
+        "performance": {
+          "repetitions": 5,
+          "p95_max_ms": 3000
+        }
+      }
+    ]
+  }
+}

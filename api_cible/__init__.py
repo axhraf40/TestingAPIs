@@ -1,0 +1,1 @@
+"""API cible de démonstration."""
