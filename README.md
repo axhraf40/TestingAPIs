@@ -5,9 +5,16 @@
 Une API d'IA peut répondre `200` et quand même se tromper. Cette plateforme enregistre des APIs, leur envoie des scénarios de test et produit un rapport : codes HTTP, format des réponses, qualité de l'IA, latence et tenue en charge.
 
 Mini-projet 06, module Développement d'applications intelligentes, 5IIR IADATA2, EMSI Rabat, 2026-2027.
-Groupe 10 : Zineb Zulgani, Manal Mokhlis, Achraf Bouhmala. Encadrant : Pr. Yassine Rhazali.
+Groupe 10 : Zineb Zulgami, Manal Mokhlis, Achraf Bouhmala. Encadrant : Pr. Yassine Rhazali.
 
 ![Tableau de bord](docs/captures/tableau_de_bord.png)
+
+## Rapport et présentation
+
+| Document | Lire en ligne | Fichier d'origine |
+|---|---|---|
+| Rapport (39 pages) | [PDF](livrables/Rapport_MiniProjet06.pdf) | [Word](livrables/Rapport_MiniProjet06.docx) |
+| Présentation (21 diapositives) | [PDF](livrables/Presentation_MiniProjet06.pdf) | [PowerPoint](livrables/Presentation_MiniProjet06.pptx) |
 
 ## Ce que la plateforme vérifie
 
@@ -123,6 +130,7 @@ dashboard/       site Streamlit
 donnees/         APIs, suites de scénarios et jeu d'essai IA
 tests/           35 tests pytest
 docs/captures/   captures d'écran
+livrables/       rapport et présentation
 ```
 
 Technologies : Python, FastAPI, Streamlit, scikit-learn, SQLite, pytest, Locust, Docker.
